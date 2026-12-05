@@ -1,0 +1,81 @@
+﻿mod.nether.name = Nether Update
+mod.nether.authors = Cloud
+mod.nether.url = https://github.com/Mondee0/Nether-Update
+
+# Tools and lit things
+item.nether.flint_and_steel = Flint and Steel
+item.nether.gold_nugget = Gold Nugget
+item.nether.nether_quartz = Nether Quartz
+item.nether.netherite_scrap = Netherite Scrap
+item.nether.netherite_ingot = Netherite Ingot
+item.nether.netherite_pickaxe = Netherite Pickaxe
+item.nether.netherite_axe = Netherite Axe
+item.nether.netherite_shovel = Netherite Shovel
+item.nether.netherite_sword = Netherite Sword
+item.nether.netherite_hoe = Netherite Hoe
+item.nether.netherite_helmet = Netherite Helmet
+item.nether.netherite_chestplate = Netherite Chestplate
+item.nether.netherite_leggings = Netherite Leggings
+item.nether.netherite_boots = Netherite Boots
+item.nether.bone_meal = Bone Meal
+block.nether.warped_wart_block = Warped Wart Block
+block.nether.bone_block = Bone Block
+block.nether.spawner = Spawner
+entity.nether.piglin = Piglin
+entity.nether.wither_skeleton = Wither Skeleton
+block.nether.fire = Fire
+block.nether.soul_fire = Soul Fire
+block.nether.portal = Nether Portal
+death.nether.burned = {0} tried to light a fire and burned.
+
+# Terrain
+block.nether.bedrock = Bedrock
+block.nether.netherrack = Netherrack
+block.nether.soul_sand = Soul Sand
+block.nether.soul_soil = Soul Soil
+block.nether.magma_block = Magma Block
+block.nether.basalt = Basalt
+block.nether.polished_basalt = Polished Basalt
+block.nether.blackstone = Blackstone
+block.nether.polished_blackstone = Polished Blackstone
+block.nether.polished_blackstone_bricks = Polished Blackstone Bricks
+block.nether.cracked_polished_blackstone_bricks = Cracked Polished Blackstone Bricks
+block.nether.chiseled_polished_blackstone = Chiseled Polished Blackstone
+block.nether.crimson_nylium = Crimson Nylium
+block.nether.warped_nylium = Warped Nylium
+
+# Building blocks
+block.nether.nether_bricks = Nether Bricks
+block.nether.cracked_nether_bricks = Cracked Nether Bricks
+block.nether.chiseled_nether_bricks = Chiseled Nether Bricks
+block.nether.nether_wart_block = Nether Wart Block
+block.nether.crimson_planks = Crimson Planks
+block.nether.warped_planks = Warped Planks
+block.nether.quartz_bricks = Quartz Bricks
+block.nether.quartz_block = Block of Quartz
+block.nether.chiseled_quartz_block = Chiseled Quartz Block
+block.nether.smooth_quartz = Smooth Quartz
+block.nether.quartz_pillar = Quartz Pillar
+block.nether.crying_obsidian = Crying Obsidian
+
+# Ores and treasure
+block.nether.nether_quartz_ore = Nether Quartz Ore
+block.nether.nether_gold_ore = Nether Gold Ore
+block.nether.ancient_debris = Ancient Debris
+block.nether.netherite_block = Netherite Block
+
+# Plants, wood and light
+block.nether.crimson_stem = Crimson Stem
+block.nether.warped_stem = Warped Stem
+block.nether.crimson_fungus = Crimson Fungus
+block.nether.warped_fungus = Warped Fungus
+block.nether.crimson_roots = Crimson Roots
+block.nether.warped_roots = Warped Roots
+block.nether.nether_sprouts = Nether Sprouts
+block.nether.shroomlight = Shroomlight
+block.nether.chain = Chain
+block.nether.lodestone = Lodestone
+
+item.nether.glowstone_dust = Glowstone Dust
+
+# Fortresses, lava lakes and lavafalls (merged from nether_fortress)
