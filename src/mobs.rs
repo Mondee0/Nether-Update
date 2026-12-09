@@ -264,11 +264,8 @@ pub fn register(r: &mut Registry) {
                     }
                 }
             } else if spawned.kind == WITHER_SKELETON.id() {
-                if let Some(g) = w.inventory(spawned.entity).find_group(EQUIPMENT_GROUP) {
-                    if g.len() > 0 {
-                        g.set(0, ItemStack::new(Item::named("base:stone_sword").id(), 1));
-                    }
-                }
+                // The main hand is the mob's own slot 0 (`core:equipment` is only its armor slots).
+                w.inventory(spawned.entity).set(0, ItemStack::new(Item::named("base:stone_sword").id(), 1));
             }
         }
     });

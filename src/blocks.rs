@@ -34,6 +34,10 @@ pub static CHISELED_NETHER_BRICKS: Block = Block::named("chiseled_nether_bricks"
 pub static NETHER_WART_BLOCK: Block = Block::named("nether_wart_block");
 pub static CRIMSON_PLANKS: Block = Block::named("crimson_planks");
 pub static WARPED_PLANKS: Block = Block::named("warped_planks");
+pub static QUARTZ_BLOCK: Block = Block::named("quartz_block");
+pub static CHISELED_QUARTZ_BLOCK: Block = Block::named("chiseled_quartz_block");
+pub static SMOOTH_QUARTZ: Block = Block::named("smooth_quartz");
+pub static QUARTZ_PILLAR: Block = Block::named("quartz_pillar");
 pub static QUARTZ_BRICKS: Block = Block::named("quartz_bricks");
 pub static CRYING_OBSIDIAN: Block = Block::named("crying_obsidian");
 
@@ -52,7 +56,6 @@ pub static CRIMSON_ROOTS: Block = Block::named("crimson_roots");
 pub static WARPED_ROOTS: Block = Block::named("warped_roots");
 pub static NETHER_SPROUTS: Block = Block::named("nether_sprouts");
 pub static SHROOMLIGHT: Block = Block::named("shroomlight");
-pub static SOUL_LANTERN: Block = Block::named("soul_lantern");
 pub static CHAIN: Block = Block::named("chain");
 pub static LODESTONE: Block = Block::named("lodestone");
 
@@ -75,7 +78,9 @@ pub fn register(r: &mut Registry) {
 
     // Ground
     r.block(&NETHERRACK).texture("netherrack").hardness(0.7).mined_by("pickaxe", STONE).tag("piglin_spawnable").tab(&NATURAL);
-    r.block(&SOUL_SAND).texture("soul_sand").hardness(0.5).mined_by("shovel", STONE).friction(0.4).tag("piglin_spawnable").tab(&NATURAL);
+    // Weft's `friction` is slipperiness: lower = faster acceleration (0.216 / slip^3).
+    // 0.9 makes walking on soul sand noticeably slower than normal ground (0.6).
+    r.block(&SOUL_SAND).texture("soul_sand").hardness(0.5).mined_by("shovel", STONE).friction(0.9).tag("piglin_spawnable").tab(&NATURAL);
     r.block(&SOUL_SOIL).texture("soul_soil").hardness(0.5).mined_by("shovel", STONE).tag("piglin_spawnable").tab(&NATURAL);
     r.block(&MAGMA_BLOCK).texture("magma_block").hardness(1.0).mined_by("pickaxe", STONE).light(1).tab(&NATURAL)
         .hazard(Hazard::on(1.0, &crate::items::BURNING).every(20));
@@ -111,22 +116,22 @@ pub fn register(r: &mut Registry) {
     r.block(&BONE_BLOCK).texture("bone_block_side").top("bone_block_top").bottom("bone_block_top")
         .hardness(2.0).mined_by("pickaxe", STONE).tab(&BUILDING);
 
-    r.block(&SPAWNER).texture("spawner").hardness(5.0).mined_by("pickaxe", STONE).tab(&BUILDING)
-        .prop("mob", ["zombie", "skeleton", "spider", "pig", "sheep", "cow", "chicken", "none"])
-        .on_use(|u| {
-            let w = u.world();
-            let pos = u.pos();
-            let cur = w.prop(pos, "mob").unwrap_or("zombie");
-            let opts = ["zombie", "skeleton", "spider", "pig", "sheep", "cow", "chicken", "none"];
-            let idx = opts.iter().position(|&m| m == cur).unwrap_or(0);
-            let next = opts[(idx + 1) % opts.len()];
-            w.prop_set(pos, "mob", next);
-            true
-        })
-        .on_place(|w, c| { w.schedule_tick(c.pos, 200); })
+    r.block(&SPAWNER).texture("spawner").cutout().hardness(5.0).mined_by("pickaxe", STONE).tab(&BUILDING)
+        .prop("mob", ["zombie", "skeleton", "spider", "pig", "sheep", "cow", "chicken", "ghast", "piglin", "wither_skeleton", "none"])
+        .attach(&crate::items::SPAWNER_MOB_BYTES)
+        .on_use(crate::items::spawner_use)
         .on_scheduled(crate::items::spawner_tick);
     r.block(&CRIMSON_PLANKS).texture("crimson_planks").hardness(2.0).mined_by("axe", IRON).tab(&BUILDING);
     r.block(&WARPED_PLANKS).texture("warped_planks").hardness(2.0).mined_by("axe", IRON).tab(&BUILDING);
+    // The quartz family: four nether quartz make a block; the other blocks follow Minecraft's recipes.
+    r.block(&QUARTZ_BLOCK).texture("quartz_block_side").top("quartz_block_top").bottom("quartz_block_top")
+        .hardness(0.8).mined_by("pickaxe", STONE).tab(&BUILDING);
+    r.block(&CHISELED_QUARTZ_BLOCK).texture("chiseled_quartz_block_side").ends("chiseled_quartz_block_top")
+        .hardness(0.8).mined_by("pickaxe", STONE).tab(&BUILDING);
+    r.block(&SMOOTH_QUARTZ).texture("smooth_quartz")
+        .hardness(0.8).mined_by("pickaxe", STONE).tab(&BUILDING);
+    r.block(&QUARTZ_PILLAR).texture("quartz_pillar_side").ends("quartz_pillar_top").axis()
+        .hardness(0.8).mined_by("pickaxe", STONE).tab(&BUILDING);
     r.block(&QUARTZ_BRICKS).texture("quartz_bricks").hardness(1.0).mined_by("pickaxe", STONE).tab(&BUILDING);
     r.block(&CRYING_OBSIDIAN).texture("crying_obsidian").hardness(1.5).mined_by("pickaxe", DIAMOND).tab(&BUILDING);
 
@@ -156,7 +161,6 @@ pub fn register(r: &mut Registry) {
 
     // Light and decoration
     r.block(&SHROOMLIGHT).texture("shroomlight").light(15).tab(&NATURAL);
-    r.block(&SOUL_LANTERN).texture("soul_lantern").light(15).tab(&FUNCTIONAL);
     r.block(&CHAIN).texture("chain").hardness(1.0).mined_by("pickaxe", IRON)
         .model_box([6.0, 0.0, 6.0], [10.0, 16.0, 10.0])
         .hitbox([6.0, 0.0, 6.0], [10.0, 16.0, 10.0]).tab(&BUILDING);

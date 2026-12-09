@@ -9,8 +9,8 @@ crate-type = ["cdylib"]
 
 [dependencies]
 # Weft 26.11.8 SDK and the base game's shared API
-weft_sdk = { path = "../Weft 26.11.8/Weft-master/crates/sdk" }
-base_api = { path = "../Weft 26.11.8/Weft-master/mods/base/api" }
+weft_sdk = { path = "../weft 26.12.1/crates/sdk" }
+base_api = { path = "../weft 26.12.1/mods/base/api" }
 
 # Keep this folder its own cargo root
 [workspace]

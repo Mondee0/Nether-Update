@@ -28,6 +28,7 @@ const SALT_COLUMN: u64 = 0xF0F4;
 const SALT_DELTA: u64 = 0xF0F5;
 const SALT_SOUL: u64 = 0xF0F6;
 const SALT_SPIKE: u64 = 0xF0F7;
+const SALT_DEBRIS: u64 = 0xF0F8;
 
 pub fn register(r: &mut Registry) {
     r.biome(&WASTES).tag("nether").tag("spawn_biome").surface("netherrack", "netherrack", 0);
@@ -51,13 +52,8 @@ pub fn register(r: &mut Registry) {
         .per_cube(2)
         .vein_size(5)
         .replaces("nether:netherrack");
-    // Ancient debris is deepest and smallest.
-    r.ore(&ANCIENT_DEBRIS)
-        .dimension(&NETHER)
-        .y(33, 90)
-        .per_cube(1)
-        .vein_size(3)
-        .replaces("nether:netherrack");
+    // Ancient debris is placed directly by `generate` at a fixed per-block chance, so its
+    // frequency is ~0.004% of a Nether chunk (about 1.3 blocks) rather than a per-cube vein.
 }
 
 /// Biomes come from the vanilla-style temperature/humidity layout in `nether_biomes.rs`.
@@ -105,9 +101,56 @@ fn is_rock(seed: u64, x: i32, y: i32, z: i32, salt: u32) -> bool {
     wall > 1550
 }
 
-/// Where the player first stands: on the floor at the axis point, or on a platform above lava.
+/// Where the spawn pad is, in the axis column of the world.
+pub const SPAWN_X: i32 = 8;
+pub const SPAWN_Z: i32 = 8;
+
+/// Where the player first stands: on the floor at the axis point, or on a platform above the
+/// lava sea - never inside it.
 pub fn spawn_y(seed: u64) -> i32 {
-    floor_y(seed, 8, 8).max(LAVA_SEA + 1)
+    let floor = floor_y(seed, SPAWN_X, SPAWN_Z);
+    let lava_top = crate::fortress::lava_top(floor).unwrap_or(floor);
+    floor.max(LAVA_SEA + 1).max(lava_top + 1)
+}
+
+/// The spawn pad made safe after everything else has run: netherrack under the player from the
+/// bottom up, and no lava over the pad. The generator carves the pad and a dome of air above it
+/// early, but features (lavafalls) and decorations (the lava sea, mountains) run after that and
+/// can flood the dome, so the guarantee is repeated last.
+pub fn safe_spawn(g: &mut Gen) {
+    let o = g.origin();
+    // the 9 x 9 pad and the dome above it are all in the cube at column 0, 0
+    if o.x != 0 || o.z != 0 {
+        return;
+    }
+    let sy = spawn_y(g.seed());
+    if o.y > sy + 28 {
+        return;
+    }
+    let (rock, lava) = (NETHERRACK.id(), BASE_LAVA.id());
+    for z in 0..16usize {
+        for x in 0..16usize {
+            let (dx, dz) = (x as i32 - SPAWN_X, z as i32 - SPAWN_Z);
+            let pad = dx.abs() <= 4 && dz.abs() <= 4;
+            let dome = dx * dx + dz * dz <= 7 * 7;
+            if !pad && !dome {
+                continue;
+            }
+            for y in 0..16usize {
+                let wy = o.y + y as i32;
+                let state = g.get(x, y, z);
+                if pad && wy <= sy {
+                    // the ground under the player is always netherrack (the pad's top too)
+                    if state != rock {
+                        g.set(x, y, z, rock);
+                    }
+                } else if dome && wy > sy && wy <= sy + 28 && state == lava {
+                    // never lava anywhere over the pad, so arrivals never land in it
+                    g.set(x, y, z, 0);
+                }
+            }
+        }
+    }
 }
 
 /// A block belonging to one of the Nether's structures, if `(wx,wy,wz)` is on its footprint.
@@ -119,10 +162,14 @@ fn structure_block(seed: u64, wx: i32, wy: i32, wz: i32) -> Option<u32> {
     if oy <= LAVA_SEA + 1 {
         return None;
     }
+    let biome = biome_index(seed, ox, oz);
+    // The lava sea of the Nether Wastes lies over its floor: no structure inside it.
+    if biome == 0 && crate::fortress::lava_top(oy).is_some_and(|top| top > oy) {
+        return None;
+    }
     let rx = wx - ox;
     let ry = wy - oy;
     let rz = wz - oz;
-    let biome = biome_index(seed, ox, oz);
     let h = noise::hash(seed, ox as i64, 9, oz as i64);
 
     // Pick a structure type allowed in this biome.
@@ -543,6 +590,7 @@ struct Ids {
     blackstone: u32,
     polished_basalt: u32,
     magma: u32,
+    ancient_debris: u32,
     glowstone: u32,
     obsidian: u32,
     nether_bricks: u32,
@@ -575,6 +623,7 @@ fn ids() -> Ids {
         blackstone: BLACKSTONE.id(),
         polished_basalt: POLISHED_BASALT.id(),
         magma: MAGMA_BLOCK.id(),
+        ancient_debris: ANCIENT_DEBRIS.id(),
         glowstone: BASE_GLOWSTONE.id(),
         obsidian: BASE_OBSIDIAN.id(),
         nether_bricks: NETHER_BRICKS.id(),
@@ -690,6 +739,16 @@ pub fn generate(g: &mut Gen) {
                         {
                             block = id.magma;
                         }
+                        // Ancient debris: one block per ~3300 deep netherrack blocks, which is
+                        // about 1.3 per 16x16x128 chunk = 0.004% of all its blocks. It only
+                        // replaces rock below the surface, never a nylium/soul-sand floor.
+                        if wy >= 33
+                            && wy < floor
+                            && block == id.netherrack
+                            && noise::hash(seed ^ SALT_DEBRIS, wx as i64, wy as i64, wz as i64) % 500 == 0
+                        {
+                            block = id.ancient_debris;
+                        }
                     } else if wy < ceil {
                         // The great open cavern: air, with rocky islands and walls.
                         if is_rock(seed, wx, wy, wz, salt_wall) {
@@ -780,16 +839,16 @@ pub fn generate(g: &mut Gen) {
                         }
                     }
 
-                    // A safe obsidian platform and a ruined portal frame at spawn. A wide
-                    // dome of clear air keeps arrivals out of rock islands and fungi.
-                    let (sx, sz) = (8, 8);
+                    // A safe platform and a ruined portal frame at spawn. A wide dome of clear
+                    // air keeps arrivals out of rock islands and fungi; `safe_spawn` repeats the
+                    // guarantee last, after the features and decorations that can flood it.
+                    let (sx, sz) = (SPAWN_X, SPAWN_Z);
                     let (sdx, sdz) = ((wx - sx).abs(), (wz - sz).abs());
                     let pad = sdx <= 4 && sdz <= 4;
                     let open = (wx - sx) * (wx - sx) + (wz - sz) * (wz - sz) <= 7 * 7;
-                    if pad {
-                        if wy <= spawn_floor {
-                            block = if wy == spawn_floor { id.obsidian } else { id.netherrack };
-                        }
+                    if pad && wy <= spawn_floor {
+                        // netherrack all the way up: the player arrives on solid ground
+                        block = id.netherrack;
                     }
                     if open && wy > spawn_floor && wy <= spawn_floor + 28 {
                         block = 0;
