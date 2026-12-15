@@ -1,16 +1,16 @@
 [package]
 # Mod id: the built library will be nether.dll and the game looks for it in mods/nether/
 name = "nether"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2024"
 
 [lib]
 crate-type = ["cdylib"]
 
 [dependencies]
-# Weft 26.11.8 SDK and the base game's shared API
-weft_sdk = { path = "../weft 26.12.1/crates/sdk" }
-base_api = { path = "../weft 26.12.1/mods/base/api" }
+# Weft 26.12.2 SDK and the base game's shared API
+weft_sdk = { path = "../weft 26.12.2/crates/sdk" }
+base_api = { path = "../weft 26.12.2/mods/base/api" }
 
 # Keep this folder its own cargo root
 [workspace]
